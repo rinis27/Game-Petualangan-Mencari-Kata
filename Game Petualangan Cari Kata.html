@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Petualangan Cari Kata</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e7b5e 0%, #0f5c45 100%);
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Poppins', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 950px;
+            width: 100%;
+            background: #FEF9E6;
+            border-radius: 70px 70px 80px 80px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255,255,200,0.8);
+            overflow: hidden;
+            padding: 20px 25px 35px;
+            border: 4px solid #FFD966;
+        }
+
+        .header-illustration {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFEFB9;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 0 #D4A373;
+        }
+        .header-illustration h1 {
+            font-size: 1.7rem;
+            margin: 0;
+            color: #AA6F3C;
+            text-shadow: 2px 2px 0 #FFD58C;
+        }
+        .header-illustration img {
+            width: 55px;
+            height: 55px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .player-form {
+            background: #FFE2B5;
+            border-radius: 55px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            box-shadow: inset 0 1px 4px #fff8, 0 6px 0 #C29B6B;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 130px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #794f29;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 40px;
+            border: none;
+            background: #FFFFF0;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            box-shadow: inset 0 1px 3px #0002, 0 1px 0 white;
+        }
+        .start-btn {
+            background: #FFA559;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.1s linear;
+            box-shadow: 0 5px 0 #AA5E2B;
+        }
+        .start-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #AA5E2B;
+        }
+
+        .game-area {
+            display: none;
+        }
+
+        .score-panel {
+            background: #D9E3B3;
+            border-radius: 40px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #4C6A2F;
+            flex-wrap: wrap;
+        }
+        .score-box, .remain-box {
+            background: #FDF8E7;
+            padding: 6px 18px;
+            border-radius: 60px;
+            box-shadow: inset 0 0 0 2px white, 0 3px 0 #B0C48C;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 6px;
+            background: #FDE5B6;
+            padding: 20px 15px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 0 3px #FFF2D7, 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .grid-cell {
+            aspect-ratio: 1 / 1;
+            background: #FFFAEF;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            color: #412e1c;
+            box-shadow: 0 4px 0 #CCAA7B;
+            cursor: pointer;
+            transition: 0.05s linear;
+            text-transform: uppercase;
+        }
+        .grid-cell.selected {
+            background: #FFDD88;
+            box-shadow: 0 2px 0 #CCAA7B;
+            transform: translateY(2px);
+        }
+        .grid-cell.found-word {
+            background: linear-gradient(135deg, #9ED9A0, #7CB342);
+            color: white;
+            text-shadow: 1px 1px 0 #2E7D32;
+            box-shadow: 0 2px 0 #558B2F;
+            transform: translateY(2px);
+            cursor: default;
+        }
+
+        .word-list {
+            background: #FFEEDD;
+            padding: 12px 18px;
+            border-radius: 50px;
+            margin-top: 5px;
+        }
+        .word-list h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+            color: #B5612A;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .words-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .word-badge {
+            background: #FFC89C;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #5C2E0E;
+            font-size: 0.9rem;
+            transition: 0.1s;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .word-badge.found {
+            background: #8BC34A;
+            color: #1B5E20;
+            text-decoration: line-through;
+            filter: drop-shadow(0 2px 2px #bed18b);
+        }
+        .reset-game {
+            background: #F4A261;
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-top: 15px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1rem;
+            color: white;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #9C5E2C;
+        }
+        .reset-game:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #9C5E2C;
+        }
+
+        .effect-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .svg-pop {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 15px gold);
+            animation: popAnim 0.7s ease-out forwards;
+        }
+        @keyframes popAnim {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.1) rotate(0deg);}
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(20deg);}
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(40deg);}
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #30241ae0;
+            backdrop-filter: blur(10px);
+            color: #FFECB3;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 1100;
+            pointer-events: none;
+            font-family: monospace;
+            text-align: center;
+            white-space: nowrap;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 15px;
+            color: #a08154;
+        }
+        @media (max-width: 650px) {
+            .grid-container { gap: 4px; }
+            .grid-cell { font-size: 1rem; }
+            .word-badge { font-size: 0.75rem; padding: 3px 10px; }
+            .toast-msg { white-space: normal; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+    <div class="header-illustration">
+        <h1>🔍 CARI KATA AJAIB ✨</h1>
+        <img src="https://cdn-icons-png.flaticon.com/512/2942/2942791.png" alt="mascot lucu">
+    </div>
+
+    <div id="playerFormArea" class="player-form">
+        <div class="form-group">
+            <label>🧒 Nama Panggilan</label>
+            <input type="text" id="playerName" placeholder="cth: Bintang" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>📚 Kelas</label>
+            <input type="text" id="playerClass" placeholder="cth: 3 SD" autocomplete="off">
+        </div>
+        <button class="start-btn" id="startGameBtn">🚀 MULAI BERMAIN 🚀</button>
+    </div>
+
+    <div id="gameArea" class="game-area">
+        <div class="score-panel">
+            <div class="score-box">⭐ SKOR: <span id="scoreValue">0</span></div>
+            <div class="remain-box">📜 SISA KATA: <span id="remainCount">10</span></div>
+        </div>
+
+        <div id="letterGrid" class="grid-container"></div>
+
+        <div class="word-list">
+            <h3>📖 Daftar Kata yang Dicari 📖</h3>
+            <div id="wordBadges" class="words-badge"></div>
+            <button id="resetGameBtn" class="reset-game">🔄 Ganti Kata / Mulai Ulang 🔄</button>
+        </div>
+    </div>
+    <footer>✨ Klik huruf berurutan (mendatar / menurun / diagonal) ✨ Setiap huruf hanya milik 1 kata!</footer>
+</div>
+
+<script>
+    // 10 KATA TARGET
+    const KATA_TARGET = ["KUDA", "BURUNG", "MATAHARI", "BUKU", "PENSIL", "SEKOLAH", "GURU", "RUMAH", "KUCING", "IKAN"];
+    const UKURAN = 12; // GRID 12x12 biar lega
+    
+    let grid = [];
+    let wordsFound = [];
+    let skor = 0;
+    let selectedCells = [];
+    let gameActive = false;
+    let playerName = "";
+    let playerClass = "";
+    
+    // DOM elements
+    const gridContainer = document.getElementById("letterGrid");
+    const wordBadgesDiv = document.getElementById("wordBadges");
+    const scoreSpan = document.getElementById("scoreValue");
+    const remainSpan = document.getElementById("remainCount");
+    const resetBtn = document.getElementById("resetGameBtn");
+    const startBtn = document.getElementById("startGameBtn");
+    const playerFormArea = document.getElementById("playerFormArea");
+    const gameAreaDiv = document.getElementById("gameArea");
+    const playerNameInput = document.getElementById("playerName");
+    const playerClassInput = document.getElementById("playerClass");
+    
+    function showToast(msg, isError = false) {
+        let old = document.querySelector(".toast-msg");
+        if (old) old.remove();
+        let div = document.createElement("div");
+        div.className = "toast-msg";
+        div.innerText = msg;
+        div.style.background = isError ? "#C62828cc" : "#2E7D32cc";
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 1800);
+    }
+    
+    function showBurst(isCorrect) {
+        const effectDiv = document.createElement("div");
+        effectDiv.classList.add("effect-area");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.classList.add("svg-pop");
+        if (isCorrect) {
+            svg.innerHTML = `<circle cx="50" cy="50" r="35" fill="#FFD966" stroke="#FF8C00" stroke-width="3"/>
+                             <polygon points="50,15 56,38 80,38 61,53 70,76 50,62 30,76 39,53 20,38 44,38" fill="#FFB347" stroke="#E65100"/>
+                             <text x="50" y="68" font-size="22" text-anchor="middle" fill="#CC5500" font-weight="bold">🎉</text>`;
+        } else {
+            svg.innerHTML = `<circle cx="50" cy="50" r="34" fill="#E65C4F" stroke="#8B0000" stroke-width="3"/>
+                             <line x1="30" y1="30" x2="70" y2="70" stroke="white" stroke-width="6" stroke-linecap="round"/>
+                             <line x1="70" y1="30" x2="30" y2="70" stroke="white" stroke-width="6" stroke-linecap="round"/>`;
+        }
+        effectDiv.appendChild(svg);
+        document.body.appendChild(effectDiv);
+        setTimeout(() => effectDiv.remove(), 700);
+    }
+    
+    function playSound(isCorrect) {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = "sine";
+            osc.frequency.value = isCorrect ? 880 : 440;
+            gain.gain.value = 0.15;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+            osc.stop(audioCtx.currentTime + 0.3);
+            if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch(e) {}
+    }
+    
+    // ========== MEMBUAT GRID - PASTI SEMUA KATA MASUK, TIDAK OVERLAP ==========
+    function buatGrid() {
+        let maxCoba = 100;
+        
+        for (let percobaan = 0; percobaan < maxCoba; percobaan++) {
+            let newGrid = Array(UKURAN).fill().map(() => Array(UKURAN).fill(''));
+            let terisi = Array(UKURAN).fill().map(() => Array(UKURAN).fill(false));
+            
+            const arah = [[0,1], [1,0], [1,1], [1,-1]];
+            let semuaBerhasil = true;
+            
+            // Urutkan dari kata terpanjang
+            let words = [...KATA_TARGET].sort((a,b) => b.length - a.length);
+            
+            for (let kata of words) {
+                let berhasil = false;
+                
+                // Coba 300 kali untuk kata ini
+                for (let coba = 0; coba < 300 && !berhasil; coba++) {
+                    let arahPilih = arah[Math.floor(Math.random() * arah.length)];
+                    let maxBaris = arahPilih[0] === 0 ? UKURAN : UKURAN - (kata.length - 1);
+                    let maxKolom = arahPilih[1] === 0 ? UKURAN : UKURAN - (kata.length - 1);
+                    
+                    if (maxBaris <= 0 || maxKolom <= 0) continue;
+                    
+                    let barisMulai = Math.floor(Math.random() * maxBaris);
+                    let kolomMulai = Math.floor(Math.random() * maxKolom);
+                    
+                    // Cek apakah ada bentrok
+                    let bentrok = false;
+                    for (let i = 0; i < kata.length; i++) {
+                        let r = barisMulai + arahPilih[0] * i;
+                        let c = kolomMulai + arahPilih[1] * i;
+                        if (terisi[r][c]) {
+                            bentrok = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!bentrok) {
+                        for (let i = 0; i < kata.length; i++) {
+                            let r = barisMulai + arahPilih[0] * i;
+                            let c = kolomMulai + arahPilih[1] * i;
+                            newGrid[r][c] = kata[i];
+                            terisi[r][c] = true;
+                        }
+                        berhasil = true;
+                    }
+                }
+                
+                if (!berhasil) {
+                    semuaBerhasil = false;
+                    break;
+                }
+            }
+            
+            if (semuaBerhasil) {
+                // Isi sisa dengan huruf random (konsonan + vokal terbatas)
+                const hurufAcak = "BCDFGHJKLMNPQRSTVWXYZAEIOU";
+                for (let i = 0; i < UKURAN; i++) {
+                    for (let j = 0; j < UKURAN; j++) {
+                        if (newGrid[i][j] === '') {
+                            newGrid[i][j] = hurufAcak[Math.floor(Math.random() * hurufAcak.length)];
+                        }
+                    }
+                }
+                
+                // Validasi: cek semua kata target benar-benar ada di grid
+                let semuaAda = true;
+                for (let kata of KATA_TARGET) {
+                    if (!cariKataDiGrid(newGrid, kata)) {
+                        semuaAda = false;
+                        break;
+                    }
+                }
+                
+                if (semuaAda) {
+                    console.log("Grid berhasil dibuat di percobaan ke-" + (percobaan+1));
+                    return newGrid;
+                }
+            }
+        }
+        
+        // Fallback: buat grid manual jika gagal (sangat jarang)
+        console.warn("Menggunakan fallback grid");
+        let fallbackGrid = Array(UKURAN).fill().map(() => Array(UKURAN).fill('X'));
+        let baris = 0;
+        for (let kata of KATA_TARGET) {
+            for (let i = 0; i < kata.length; i++) {
+                if (i + baris < UKURAN) fallbackGrid[baris][i] = kata[i];
+            }
+            baris++;
+            if (baris >= UKURAN) break;
+        }
+        return fallbackGrid;
+    }
+    
+    function cariKataDiGrid(grid, kata) {
+        const arah = [[0,1],[1,0],[1,1],[1,-1],[-1,1],[-1,-1],[0,-1],[-1,0]];
+        for (let i = 0; i < UKURAN; i++) {
+            for (let j = 0; j < UKURAN; j++) {
+                for (let dir of arah) {
+                    let cocok = true;
+                    for (let k = 0; k < kata.length; k++) {
+                        let r = i + dir[0] * k;
+                        let c = j + dir[1] * k;
+                        if (r < 0 || r >= UKURAN || c < 0 || c >= UKURAN || grid[r][c] !== kata[k]) {
+                            cocok = false;
+                            break;
+                        }
+                    }
+                    if (cocok) return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    // Cek apakah sel adalah bagian dari kata yang sudah ditemukan
+    function isPartOfFoundWord(baris, kolom) {
+        for (let item of wordsFound) {
+            if (!item.ditemukan) continue;
+            let kata = item.kata;
+            let arahSemua = [[0,1],[1,0],[1,1],[1,-1],[-1,1],[-1,-1],[0,-1],[-1,0]];
+            
+            for (let dir of arahSemua) {
+                for (let r = 0; r < UKURAN; r++) {
+                    for (let c = 0; c < UKURAN; c++) {
+                        let cocok = true;
+                        for (let i = 0; i < kata.length; i++) {
+                            let nr = r + dir[0] * i;
+                            let nc = c + dir[1] * i;
+                            if (nr < 0 || nr >= UKURAN || nc < 0 || nc >= UKURAN || grid[nr][nc] !== kata[i]) {
+                                cocok = false;
+                                break;
+                            }
+                        }
+                        if (cocok) {
+                            for (let i = 0; i < kata.length; i++) {
+                                let nr = r + dir[0] * i;
+                                let nc = c + dir[1] * i;
+                                if (nr === baris && nc === kolom) return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    
+    function renderGrid() {
+        gridContainer.innerHTML = "";
+        for (let i = 0; i < UKURAN; i++) {
+            for (let j = 0; j < UKURAN; j++) {
+                const cell = document.createElement("div");
+                cell.className = "grid-cell";
+                if (isPartOfFoundWord(i, j)) {
+                    cell.classList.add("found-word");
+                }
+                cell.textContent = grid[i][j];
+                cell.dataset.row = i;
+                cell.dataset.col = j;
+                cell.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!gameActive) return;
+                    if (cell.classList.contains("found-word")) {
+                        showToast("✨ Kata ini sudah ditemukan! ✨");
+                        return;
+                    }
+                    handleCellClick(i, j);
+                });
+                gridContainer.appendChild(cell);
+            }
+        }
+    }
+    
+    function handleCellClick(baris, kolom) {
+        if (selectedCells.length === 0) {
+            clearSelection();
+            selectedCells.push({baris, kolom});
+            highlightSelected();
+        } else {
+            const last = selectedCells[selectedCells.length - 1];
+            const dr = baris - last.baris;
+            const dc = kolom - last.kolom;
+            
+            if (Math.abs(dr) <= 1 && Math.abs(dc) <= 1 && !(dr === 0 && dc === 0)) {
+                if (!selectedCells.some(p => p.baris === baris && p.kolom === kolom)) {
+                    selectedCells.push({baris, kolom});
+                    highlightSelected();
+                } else {
+                    if (selectedCells.length >= 2) checkWord();
+                    else clearSelection();
+                }
+            } else {
+                clearSelection();
+                selectedCells.push({baris, kolom});
+                highlightSelected();
+            }
+        }
+    }
+    
+    function checkWord() {
+        if (selectedCells.length < 2) {
+            clearSelection();
+            return;
+        }
+        
+        let kataPilihan = "";
+        for (let p of selectedCells) {
+            kataPilihan += grid[p.baris][p.kolom];
+        }
+        
+        let index = wordsFound.findIndex(w => !w.ditemukan && w.kata === kataPilihan);
+        
+        if (index !== -1) {
+            wordsFound[index].ditemukan = true;
+            skor += 10;
+            updateScore();
+            updateRemain();
+            renderWordList();
+            renderGrid();
+            playSound(true);
+            showBurst(true);
+            showToast(`🎉 HORE! "${kataPilihan}" ditemukan! +10 poin 🎉`);
+            clearSelection();
+            
+            if (wordsFound.every(w => w.ditemukan)) {
+                showToast(`🏆 SELAMAT ${playerName} (${playerClass})! SKOR 100! 🏆`);
+                gameActive = false;
+                setTimeout(() => alert(`🎓 HEBAT! ${playerName} berhasil menemukan semua kata! 🎓`), 400);
+            }
+        } else {
+            playSound(false);
+            showBurst(false);
+            showToast(`❌ "${kataPilihan}" bukan kata yang dicari! ❌`, true);
+            clearSelection();
+        }
+    }
+    
+    function clearSelection() {
+        selectedCells = [];
+        document.querySelectorAll(".grid-cell").forEach(cell => cell.classList.remove("selected"));
+    }
+    
+    function highlightSelected() {
+        document.querySelectorAll(".grid-cell").forEach(cell => cell.classList.remove("selected"));
+        for (let p of selectedCells) {
+            let sel = document.querySelector(`.grid-cell[data-row='${p.baris}'][data-col='${p.kolom}']`);
+            if (sel) sel.classList.add("selected");
+        }
+    }
+    
+    function renderWordList() {
+        wordBadgesDiv.innerHTML = "";
+        for (let w of wordsFound) {
+            const badge = document.createElement("div");
+            badge.className = "word-badge";
+            if (w.ditemukan) badge.classList.add("found");
+            badge.textContent = w.kata;
+            wordBadgesDiv.appendChild(badge);
+        }
+    }
+    
+    function updateScore() {
+        scoreSpan.innerText = skor;
+    }
+    
+    function updateRemain() {
+        let sisa = wordsFound.filter(w => !w.ditemukan).length;
+        remainSpan.innerText = sisa;
+    }
+    
+    function initGame() {
+        if (!gameActive) return;
+        clearSelection();
+        grid = buatGrid();
+        wordsFound = KATA_TARGET.map(kata => ({ kata: kata, ditemukan: false }));
+        skor = 0;
+        updateScore();
+        updateRemain();
+        renderGrid();
+        renderWordList();
+        
+        // Debug: cek semua kata ada
+        console.log("=== VERIFIKASI GRID ===");
+        for (let kata of KATA_TARGET) {
+            let ada = cariKataDiGrid(grid, kata);
+            console.log(kata + ": " + (ada ? "ADA ✓" : "HILANG ✗"));
+        }
+    }
+    
+    function resetAndStart() {
+        if (!playerName || !playerClass) {
+            showToast("Isi nama dan kelas dulu ya!", true);
+            return;
+        }
+        playerFormArea.style.display = "none";
+        gameAreaDiv.style.display = "block";
+        gameActive = true;
+        initGame();
+    }
+    
+    // Event listeners
+    startBtn.addEventListener("click", () => {
+        let nama = playerNameInput.value.trim();
+        let kelas = playerClassInput.value.trim();
+        if (nama === "" || kelas === "") {
+            alert("Yuk isi nama dan kelas dulu!");
+            return;
+        }
+        playerName = nama;
+        playerClass = kelas;
+        resetAndStart();
+    });
+    
+    resetBtn.addEventListener("click", () => {
+        if (gameActive || gameAreaDiv.style.display === "block") {
+            initGame();
+            clearSelection();
+            showToast("✨ Game direset! Semangat! ✨");
+        }
+    });
+    
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".grid-cell") && selectedCells.length > 0 && gameActive) {
+            if (selectedCells.length >= 2) checkWord();
+            else clearSelection();
+        }
+    });
+</script>
+</body>
+</html>
